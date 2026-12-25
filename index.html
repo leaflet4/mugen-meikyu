@@ -49,7 +49,7 @@ li>div{min-width:0;overflow-wrap:anywhere}li button{flex:none}
 <div class="box"><div id="stat"></div><div id="foe"></div></div>
 <div class="box" id="ev" hidden aria-live="polite"></div>
 <div class="box" id="log"></div>
-<div class="row" style="margin-top:12px"><span><button id="pause"></button> <button id="speed"></button> <b class="d" id="new"></b></span><span><button id="down">再開位置を100階戻す</button></span></div>
+<div class="row" style="margin-top:12px"><span><button id="pause"></button> <button id="speed"></button> <b class="d" id="new"></b></span><span><button id="down">再開位置を100階戻す</button> <button id="up">100階進める</button></span></div>
 <label class="box" style="display:block"><input type="checkbox" id="auto"> 完全下位互換のアイテムを自動で捨てる</label>
 <label class="box" style="display:block"><input type="checkbox" id="fast"> 祝福イベントを倍速する（オフでゆっくり）</label>
 <label class="box" style="display:block"><input type="checkbox" id="noEnh"> 死亡時に強化しない（すぐ再出発）　<b class="g">強化ストック +<span id="stock">0</span></b></label>
@@ -190,7 +190,7 @@ function draw(){
   if(foe)last=foe;const f=last,hp=f?max(0,f.hp):D(0),c=S.chain;
   $("foe").innerHTML=c&&c.war&&c.n?`<div class="bless hot max">⚔️ 戦神の祝福！！！</div><div class="one">${c.name} を取り込んだ</div>`:c&&c.n?`<div class="bless${c.n>=3?" hot":""}${c.n>=5?" max":""}">${c.smith?"⚒️ 鍛冶神":(c.n>=5?"🌈":"✨")+" 女神"}の祝福 ${c.n}連${"！".repeat(Math.min(3,c.n))}${c.end?"（終了）":""}</div><div class="one">${name(S.gear[c.i])}</div>`
     :`<div class="row" style="flex-wrap:nowrap"><b class="one">${f?f.name+(f.hp.lte(0)?"（撃破）":""):"探索中…"}</b><span style="flex:none">${f?fmt(hp)+" / "+fmt(f.max):""}</span></div><div class="bar"><i style="width:${f?hp.div(f.max).toNumber()*100:0}%"></i></div>`;
-  $("auto").checked=!!S.auto;$("fast").checked=!!S.fast;$("stock").textContent=`${bonus()}（+${bonus()+1}まで${(bonus()+1)*10-(S.stock||0)}pt）`;$("noEnh").checked=!!S.noEnh;$("skip").checked=!!S.skip;$("short").checked=!!S.short;$("down").disabled=S.best<100;$("dropAll").checked=!!S.dropAll;
+  $("auto").checked=!!S.auto;$("fast").checked=!!S.fast;$("stock").textContent=`${bonus()}（+${bonus()+1}まで${(bonus()+1)*10-(S.stock||0)}pt）`;$("noEnh").checked=!!S.noEnh;$("skip").checked=!!S.skip;$("short").checked=!!S.short;$("down").disabled=checkpoint()==1;$("up").disabled=!S.back;$("dropAll").checked=!!S.dropAll;
   $("pause").textContent=paused?"再開する":"一時停止";if(speed>maxSpeed())speed=1;$("new").textContent=S.best>1000&&!S.seen16?"NEW!":"";
   $("speed").textContent=`速度 ×${speed}`;
   // 選択ボタンは内容が変わった時だけ作り直す
@@ -219,8 +219,8 @@ $("imp").onclick=()=>{try{const v=$("code").value.replace(/\s/g,"");if(!v.starts
     
     keep("-undo");apply(d);$("log").innerHTML="";save();draw();run();$("msg").textContent=`${S.floor}階のデータを読み込みました`}
   catch(e){$("msg").textContent="コードが正しくありません。全文を貼り付けてください"}};
-function shift(){S.back=checkpoint()>1?(S.back||0)+1:0;log(`再開位置を${checkpoint()}階にした`);save();draw()}
-$("down").onclick=shift;
+function shift(n){S.back=Math.max(0,Math.min(Math.floor(S.best/100),(S.back||0)+n));log(`再開位置を${checkpoint()}階にした`);save();draw()}
+$("down").onclick=()=>shift(1);$("up").onclick=()=>shift(-1);
 $("pause").onclick=()=>{paused=!paused;draw()};
 $("speed").onclick=()=>{speed=speed>=maxSpeed()?1:speed*2;if(speed==16)S.seen16=true;save();run();draw()};
 let armed;
